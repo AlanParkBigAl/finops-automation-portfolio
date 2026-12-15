@@ -1,0 +1,34 @@
+# Terraform
+*.tfstate*
+.terraform/
+*.tfvars
+!example.tfvars
+
+Python & Environments
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+cat > .gitignore << 'EOF'
+# Terraform
+*.tfstate*
+.terraform/
+*.tfvars
+!example.tfvars
+
+# Python & Environments
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS & Local Data
+.DS_store
+*.db
+*.sqlite
+*.csv
+!**/sample_data/*.csv
+raw_billing/
