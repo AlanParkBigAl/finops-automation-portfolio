@@ -1,0 +1,7 @@
+resource_type,id,name,region,state,compliance,missing_tags,tag_status,tags
+EC2,i-0synthetic0000001,web-server,ap-southeast-2,running,compliant,,ok,Environment=prod|Name=web-server|Owner=alice
+EC2,i-0synthetic0000002,,ap-southeast-2,stopped,non_compliant,Owner|Environment,ok,
+EC2,i-0synthetic0000003,batch-worker,us-east-1,running,non_compliant,Environment,ok,Name=batch-worker|Owner=bob
+S3,example-synthetic-logs,example-synthetic-logs,ap-southeast-2,active,compliant,,ok,Environment=prod|Owner=alice
+S3,example-synthetic-untagged,example-synthetic-untagged,ap-southeast-2,active,non_compliant,Owner|Environment,ok,
+S3,example-synthetic-restricted,example-synthetic-restricted,unknown,active,unknown,,error:AccessDenied,
