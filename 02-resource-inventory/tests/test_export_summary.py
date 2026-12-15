@@ -50,8 +50,8 @@ def test_write_csv(tmp_path):
     write_csv(SAMPLE, str(path))
     rows = list(csv.DictReader(open(path, encoding="utf-8")))
     assert len(rows) == 4
-    assert rows[1]["missing_tags"] == "Owner;Environment"
-    assert rows[0]["tags"] == "Environment=dev;Owner=sam"
+    assert rows[1]["missing_tags"] == "Owner|Environment"
+    assert rows[0]["tags"] == "Environment=dev|Owner=sam"
 
 
 def test_csv_neutralises_formulas(tmp_path):

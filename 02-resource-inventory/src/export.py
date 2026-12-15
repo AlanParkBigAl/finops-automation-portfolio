@@ -23,9 +23,9 @@ def _row(res: dict) -> dict:
         "region": res.get("region", ""),
         "state": res.get("state", ""),
         "compliance": res.get("compliance", ""),
-        "missing_tags": ";".join(res.get("missing_tags", [])),
+        "missing_tags": "|".join(res.get("missing_tags", [])),
         "tag_status": res.get("tag_status", "ok"),
-        "tags": _safe(";".join(f"{k}={v}" for k, v in sorted(tags.items()))),
+        "tags": _safe("|".join(f"{k}={v}" for k, v in sorted(tags.items()))),
     }
 
 
@@ -56,7 +56,7 @@ def write_sqlite(results: list[dict], path: str, scanned_at: str | None = None) 
                 (
                     scanned_at, r.get("resource_type"), r.get("id"), r.get("name"),
                     r.get("region"), r.get("state"), r.get("compliance"),
-                    ";".join(r.get("missing_tags", [])), r.get("tag_status", "ok"),
+                    "|".join(r.get("missing_tags", [])), r.get("tag_status", "ok"),
                     json.dumps(r.get("tags", {}), sort_keys=True),
                 )
                 for r in results
