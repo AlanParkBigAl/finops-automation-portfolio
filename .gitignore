@@ -32,3 +32,5 @@ __pycache__/
 *.csv
 !**/sample_data/*.csv
 raw_billing/
+
+tfplan
