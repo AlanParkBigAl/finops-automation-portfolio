@@ -4,8 +4,6 @@ A read-only Python/Boto3 tool that inventories EC2 instances and S3 buckets,
 checks them against a list of required tags, and produces a CSV report, a
 SQLite history and a compliance summary.
 
-![Real run summary](docs/real-run-summary.png)
-
 ## What it does
 
 - Lists non-terminated EC2 instances across one region or all enabled regions
@@ -60,6 +58,9 @@ The tool never writes to AWS. It needs only:
 ## Example output
 
 Before and after adding the missing tags to a bucket:
+
+![Real run summary](docs/real-run-summary.png)
+
 
 ![After fix](docs/real-run-after-fix.png)
 
