@@ -36,3 +36,5 @@ raw_billing/
 tfplan
 
 !**/sample_data/*.json
+
+output/
