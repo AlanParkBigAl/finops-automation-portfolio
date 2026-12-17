@@ -1,0 +1,32 @@
+{
+  "params": {},
+  "pages": [
+    {
+      "ResultsByTime": [
+        {
+          "TimePeriod": {"Start": "2026-12-01", "End": "2026-12-02"},
+          "Estimated": false,
+          "Groups": [
+            {"Keys": ["Amazon ElastiCache"], "Metrics": {"UnblendedCost": {"Amount": "0.4100", "Unit": "USD"}}},
+            {"Keys": ["Amazon Relational Database Service"], "Metrics": {"UnblendedCost": {"Amount": "0.0700", "Unit": "USD"}}}
+          ]
+        },
+        {
+          "TimePeriod": {"Start": "2026-12-02", "End": "2026-12-03"},
+          "Estimated": false,
+          "Groups": [
+            {"Keys": ["Amazon ElastiCache"], "Metrics": {"UnblendedCost": {"Amount": "0.4200", "Unit": "USD"}}},
+            {"Keys": ["Amazon Relational Database Service"], "Metrics": {"UnblendedCost": {"Amount": "0.0700", "Unit": "USD"}}}
+          ]
+        },
+        {
+          "TimePeriod": {"Start": "2026-12-03", "End": "2026-12-04"},
+          "Estimated": true,
+          "Groups": [
+            {"Keys": ["Amazon Elastic Compute Cloud - Compute"], "Metrics": {"UnblendedCost": {"Amount": "0.1000", "Unit": "USD"}}}
+          ]
+        }
+      ]
+    }
+  ]
+}

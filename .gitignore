@@ -34,3 +34,5 @@ __pycache__/
 raw_billing/
 
 tfplan
+
+!**/sample_data/*.json
