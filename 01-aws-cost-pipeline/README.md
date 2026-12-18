@@ -71,7 +71,7 @@ First pipeline run, with 83 rows loaded and 0 rejected:
 
 ## Pricing, AI summary, and dashboard
 
-# Price List estimate vs. actual (`src/pricing_estimate.py`) #
+### Price List estimate vs. actual (`src/pricing_estimate.py`) #
 
 Looks up t3.micro on-demand Linux pricing ($0.0132/hour) and gp3 EBS pricing ($0.096/GB-month) in ap-southeast-2 via the AWS Price List API (cached locally in raw_billing/). The API returned two gp3 prices for Sydney (standard single-AZ and Multi-AZ at $0.192/GB-month). The script refuses ambiguous matches instead of guessing, and filters to the standard EBS:VolumeUsage.gp3 usage type.
 
@@ -84,13 +84,13 @@ For an approximate 23-hour lab run on an 8 GB root volume (output saved in docs/
 
 The 23-hour runtime is approximate (a one-hour shift changes the estimate by about 1.4 cents), so the honest takeaway is that list-price estimate and actual spend agree to within a few cents.
 
-# Number-checked AI summary (`src/ai_summary.py`)
+### Number-checked AI summary (`src/ai_summary.py`)
 
 ![AI summary run](docs/ai-summary-run.png)
 
 Aggregates SQLite totals, top services, 3-day recent vs. 14-day baseline daily averages, and estimated-day counts—sending no raw billing rows or account IDs. Every `$` amount and `%` figure in the LLM output is checked against the input facts before writing `output/ai_summary.md` (if any number is unverified, it prepends > UNVERIFIED: and exits with code 1). It also logs non-end_turn stop reasons to catch truncated replies. Sample artifacts are in `docs/ai_prompt.txt`, `docs/ai_input_sample.json`, and `docs/ai_summary_sample.md`.
 
-# Self-contained HTML dashboard (`src/dashboard.py`)
+### Self-contained HTML dashboard (`src/dashboard.py`)
 
 Generates `output/dashboard.html` with zero JavaScript or external libraries, automatic light/dark mode, inline SVG daily spend bars, service share rows, and the verified AI summary when present.
 
