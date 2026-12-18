@@ -6,9 +6,12 @@ from src.load import load
 from src.pricing_estimate import actual_cost, estimate, gb_month_price, hourly_price
 
 
-def _product(*prices):
+def _product(*prices, usagetype=None):
     dims = {f"d{i}": {"unit": "Hrs", "pricePerUnit": {"USD": str(p)}} for i, p in enumerate(prices)}
-    return json.dumps({"terms": {"OnDemand": {"t1": {"priceDimensions": dims}}}})
+    doc = {"terms": {"OnDemand": {"t1": {"priceDimensions": dims}}}}
+    if usagetype:
+        doc["product"] = {"attributes": {"usagetype": usagetype}}
+    return json.dumps(doc)
 
 
 class FakePricing:
@@ -31,8 +34,19 @@ def test_hourly_price_parses_string_amount():
     assert hourly_price("t3.micro", "ap-southeast-2", client=fake) == 0.0132
 
 
-def test_ambiguous_price_is_rejected():
-    fake = FakePricing([_product(0.0132), _product(0.0200)])
+def test_storage_price_ignores_multi_az_variant():
+    fake = FakePricing([
+        _product(0.192, usagetype="APS2-EBS:VolumeUsage.MULTI_AZ_1.gp3"),
+        _product(0.096, usagetype="APS2-EBS:VolumeUsage.gp3"),
+    ])
+    assert gb_month_price("gp3", "ap-southeast-2", client=fake) == 0.096
+
+
+def test_conflicting_standard_prices_are_still_rejected():
+    fake = FakePricing([
+        _product(0.096, usagetype="APS2-EBS:VolumeUsage.gp3"),
+        _product(0.100, usagetype="APS2-EBS:VolumeUsage.gp3"),
+    ])
     with pytest.raises(ValueError, match="Ambiguous"):
         gb_month_price("gp3", "ap-southeast-2", client=fake)
 

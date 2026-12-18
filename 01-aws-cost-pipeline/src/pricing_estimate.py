@@ -82,8 +82,14 @@ def gb_month_price(volume_type: str, region: str, client=None, use_cache: bool =
         "volumeApiName": volume_type,
         "regionCode": region,
     }, client, use_cache)
-    return _single_price(products, f"{volume_type} storage in {region}")
-
+    # The API also returns Multi-AZ variants (e.g. ...MULTI_AZ_1.gp3) at a different price.
+    # Keep only the standard single-AZ volume usage type.
+    suffix = f"EBS:VolumeUsage.{volume_type}"
+    standard = [
+        p for p in products
+        if p.get("product", {}).get("attributes", {}).get("usagetype", "").endswith(suffix)
+    ]
+    return _single_price(standard, f"{volume_type} storage in {region}")
 
 def estimate(hourly: float, hours: float, volume_gb: float, gb_month: float) -> dict:
     """Estimate compute and storage cost for a run of `hours` hours."""
