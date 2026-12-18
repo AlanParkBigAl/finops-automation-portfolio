@@ -30,7 +30,7 @@ Cost Explorer -> fetch.py (cached) -> transform.py -> validate.py -> load.py (SQ
 | Load | `src/load.py` | Upserts into SQLite, so days that AWS revises later are updated, not duplicated. |
 | Analyse | `sql/trends.sql` | Top services, daily totals with a 7-day moving average, and before/after comparison. |
 | Report | `src/report.py` | Expensive-services CSV with share and cumulative share, plus a daily chart. |
-| Estimate | `src/pricing_estimate.py` | Queries the AWS Price List API (us-east-1 endpoint, cached in raw_billing/) for t3.micro hourly and gp3 storage rates, filters out Multi-AZ variants, and compares against SQLite actuals. |
+| Estimate | `src/pricing_estimate.py` | Queries the AWS Price List API (`us-east-1` endpoint, cached in `raw_billing/`) for t3.micro hourly and gp3 storage rates, filters out Multi-AZ variants, and compares against SQLite actuals. |
 | Summarise |	`src/ai_summary.py` |	Sends only aggregated SQLite facts (no raw rows or account IDs) to the Anthropic API, then checks every $ and % figure against the input facts before writing output/ai_summary.md. |
 | Dashboard | `src/dashboard.py` | Generates a self-contained HTML/SVG report (output/dashboard.html) with light/dark mode, daily spend bars, service shares, and the verified AI summary. |
 
@@ -51,7 +51,7 @@ python -m src.ai_summary --save-docs
 python -m src.dashboard              # writes output/dashboard.html
 ```
 
-Each uncached Cost Explorer request costs about $0.01. A different `--days` value is a different request. Use `--no-cache` to force a refresh. Keep ANTHROPIC_API_KEY in your shell environment only, never in the repo.
+Each uncached Cost Explorer request costs about $0.01. A different `--days` value is a different request. Use `--no-cache` to force a refresh. Keep `ANTHROPIC_API_KEY` in your shell environment only, never in the repo.
 
 ## Results
 
@@ -78,7 +78,7 @@ Looks up t3.micro on-demand Linux pricing ($0.0132/hour) and gp3 EBS pricing ($0
 For an approximate 23-hour lab run on an 8 GB root volume (output saved in docs/estimate-vs-actual.txt):
 | Metric | Amount | Notes |
 |---|---|---|
-| Estimate (23 hours)	| $0.3278	| C$0.3036 compute + $0.0242 storage |
+| Estimate (23 hours)	| $0.3278	| $0.3036 compute + $0.0242 storage |
 | Actual (2026-12-16 to 2026-12-17) | $0.3254 |	EC2 - Compute + EC2 - Other |
 | Difference (actual - estimate) | -$0.0024 | Under 1%; 4 actual rows still flagged estimated by |
 
