@@ -1,0 +1,11 @@
+t3.micro in ap-southeast-2: $0.0132/hour on-demand (Linux)
+gp3 storage: $0.096/GB-month
+
+Estimate for 23 hours:
+  compute  $0.3036
+  storage  $0.0242
+  total    $0.3278
+
+Actual (2026-12-16 to 2026-12-17, EC2 compute + EC2-Other): $0.3254
+Difference (actual - estimate): $-0.0024
+Note: 4 of the actual rows are still marked estimated by AWS.
