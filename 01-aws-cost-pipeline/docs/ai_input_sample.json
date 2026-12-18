@@ -1,0 +1,38 @@
+{
+  "period_start": "2026-11-18",
+  "period_end": "2026-12-17",
+  "total_usd": 15.25,
+  "top_services": [
+    {
+      "service": "Amazon ElastiCache",
+      "total_usd": 12.6,
+      "share_pct": 82.6
+    },
+    {
+      "service": "Amazon Relational Database Service",
+      "total_usd": 2.18,
+      "share_pct": 14.3
+    },
+    {
+      "service": "Amazon Elastic Compute Cloud - Compute",
+      "total_usd": 0.3,
+      "share_pct": 2.0
+    },
+    {
+      "service": "Amazon Virtual Private Cloud",
+      "total_usd": 0.11,
+      "share_pct": 0.8
+    },
+    {
+      "service": "EC2 - Other",
+      "total_usd": 0.02,
+      "share_pct": 0.2
+    }
+  ],
+  "avg_daily_usd_baseline": 0.52,
+  "avg_daily_usd_recent": 0.21,
+  "recent_change_pct": -59.3,
+  "recent_days_compared": 3,
+  "estimated_days_in_period": 17,
+  "credits_excluded": true
+}

@@ -1,0 +1,12 @@
+You are helping a FinOps team read AWS cost data.
+Write a plain-English summary (120 words maximum, 2 short paragraphs) of the facts below.
+
+Rules:
+- Use ONLY numbers that appear in the facts. Do not calculate, round, or combine numbers.
+- Write dollar amounts and percentages exactly as given.
+- Describe what the data shows. Do NOT speculate about causes or what anyone did.
+- Mention if some recent days are still estimates.
+- State the recent average daily cost, the baseline average daily cost, and the recent change percentage.
+
+Facts (JSON):
+{facts}

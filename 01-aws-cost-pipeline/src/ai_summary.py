@@ -15,6 +15,7 @@ Rules:
 - Write dollar amounts and percentages exactly as given.
 - Describe what the data shows. Do NOT speculate about causes or what anyone did.
 - Mention if some recent days are still estimates.
+- State the recent average daily cost, the baseline average daily cost, and the recent change percentage.
 
 Facts (JSON):
 {facts}
@@ -78,9 +79,9 @@ def _numbers(obj) -> list[float]:
 
 def check_numbers(summary: str, facts: dict) -> list[str]:
     """Return every $ amount or percentage in the summary that is not in the facts."""
-    allowed = _numbers(facts)
+    allowed = [abs(x) for x in _numbers(facts)]
     found = [(m, "$") for m in re.findall(r"\$([\d,]+(?:\.\d+)?)", summary)]
-    found += [(m, "%") for m in re.findall(r"(\d+(?:\.\d+)?)\s?%", summary)]
+    found += [(m, "%") for m in re.findall(r"[-−]?(\d+(?:\.\d+)?)\s?%", summary)]
     unexpected = []
     for text, unit in found:
         value = float(text.replace(",", ""))
@@ -95,10 +96,22 @@ def anthropic_complete(prompt: str) -> str:
     client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
     resp = client.messages.create(
         model=os.environ.get("FINOPS_LLM_MODEL", DEFAULT_MODEL),
-        max_tokens=500,
+        max_tokens=800,
         messages=[{"role": "user", "content": prompt}],
     )
+    if resp.stop_reason != "end_turn":
+        print(f"WARNING: stop_reason={resp.stop_reason}", file=sys.stderr)
     return "".join(b.text for b in resp.content if b.type == "text")
+
+
+def looks_complete(summary: str, facts: dict) -> list[str]:
+    """Cheap structural checks the number check can't do."""
+    problems = []
+    if not summary.rstrip().endswith((".", "!", "?")):
+        problems.append("summary does not end with a full stop (possibly truncated)")
+    if facts.get("recent_change_pct") is not None and f"{facts['recent_change_pct']}%" not in summary:
+        problems.append("recent change percentage not mentioned")
+    return problems
 
 
 def summarise(facts: dict, complete=anthropic_complete) -> tuple[str, list[str]]:
