@@ -30,6 +30,9 @@ Cost Explorer -> fetch.py (cached) -> transform.py -> validate.py -> load.py (SQ
 | Load | `src/load.py` | Upserts into SQLite, so days that AWS revises later are updated, not duplicated. |
 | Analyse | `sql/trends.sql` | Top services, daily totals with a 7-day moving average, and before/after comparison. |
 | Report | `src/report.py` | Expensive-services CSV with share and cumulative share, plus a daily chart. |
+| Estimate | `src/pricing_estimate.py` | Queries the AWS Price List API (us-east-1 endpoint, cached in raw_billing/) for t3.micro hourly and gp3 storage rates, filters out Multi-AZ variants, and compares against SQLite actuals. |
+| Summarise |	`src/ai_summary.py` |	Sends only aggregated SQLite facts (no raw rows or account IDs) to the Anthropic API, then checks every $ and % figure against the input facts before writing output/ai_summary.md. |
+| Dashboard | `src/dashboard.py` | Generates a self-contained HTML/SVG report (output/dashboard.html) with light/dark mode, daily spend bars, service shares, and the verified AI summary. |
 
 ## Quick start
 
@@ -41,9 +44,14 @@ export AWS_PROFILE=<read-only-profile>
 python -m src.pipeline --days 30     # one API call (about $0.01), then cached
 python -m src.run_report             # writes output/expensive_services.csv and daily_cost.png
 sqlite3 -header -column output/costs.db < sql/trends.sql
+
+python -m src.pricing_estimate --hours 23 --from 2026-12-16 --to 2026-12-17
+export ANTHROPIC_API_KEY="<set-in-shell-only>"
+python -m src.ai_summary --save-docs
+python -m src.dashboard              # writes output/dashboard.html
 ```
 
-Each uncached Cost Explorer request costs about $0.01. A different `--days` value is a different request. Use `--no-cache` to force a refresh.
+Each uncached Cost Explorer request costs about $0.01. A different `--days` value is a different request. Use `--no-cache` to force a refresh. Keep ANTHROPIC_API_KEY in your shell environment only, never in the repo.
 
 ## Results
 
@@ -60,6 +68,31 @@ Average daily cost per service before and after the drop:
 First pipeline run, with 83 rows loaded and 0 rejected:
 
 ![First run](docs/pipeline-first-run.png)
+
+## Pricing, AI summary, and dashboard
+
+# Price List estimate vs. actual (`src/pricing_estimate.py`) #
+
+Looks up t3.micro on-demand Linux pricing ($0.0132/hour) and gp3 EBS pricing ($0.096/GB-month) in ap-southeast-2 via the AWS Price List API (cached locally in raw_billing/). The API returned two gp3 prices for Sydney (standard single-AZ and Multi-AZ at $0.192/GB-month). The script refuses ambiguous matches instead of guessing, and filters to the standard EBS:VolumeUsage.gp3 usage type.
+
+For an approximate 23-hour lab run on an 8 GB root volume (output saved in docs/estimate-vs-actual.txt):
+| Metric | Amount | Notes |
+|---|---|---|
+| Estimate (23 hours)	| $0.3278	| C$0.3036 compute + $0.0242 storage |
+| Actual (2026-12-16 to 2026-12-17) | $0.3254 |	EC2 - Compute + EC2 - Other |
+| Difference (actual - estimate) | -$0.0024 | Under 1%; 4 actual rows still flagged estimated by |
+
+The 23-hour runtime is approximate (a one-hour shift changes the estimate by about 1.4 cents), so the honest takeaway is that list-price estimate and actual spend agree to within a few cents.
+
+# Number-checked AI summary (`src/ai_summary.py`)
+
+![AI summary run](docs/ai-summary-run.png)
+
+Aggregates SQLite totals, top services, 3-day recent vs. 14-day baseline daily averages, and estimated-day counts—sending no raw billing rows or account IDs. Every `$` amount and `%` figure in the LLM output is checked against the input facts before writing `output/ai_summary.md` (if any number is unverified, it prepends > UNVERIFIED: and exits with code 1). It also logs non-end_turn stop reasons to catch truncated replies. Sample artifacts are in `docs/ai_prompt.txt`, `docs/ai_input_sample.json`, and `docs/ai_summary_sample.md`.
+
+# Self-contained HTML dashboard (`src/dashboard.py`)
+
+Generates `output/dashboard.html` with zero JavaScript or external libraries, automatic light/dark mode, inline SVG daily spend bars, service share rows, and the verified AI summary when present.
 
 ## Tagged infrastructure (Terraform)
 
@@ -91,14 +124,16 @@ The stack was destroyed after testing, and the scanner confirmed it was gone.
 
 - **Credits and refunds are excluded** so the data shows gross usage. My account's credits were covering the bill, which hid the real spend in the default view.
 - **Responses are cached** by a hash of the request parameters, and tests use a fake client, so they never call AWS.
+- **Fail loudly on ambiguous pricing** Multiple matching Price List entries raise a ValueError instead of silently picking a value.
 - **Upsert, not append.** Cost Explorer revises recent days, so the latest value replaces the earlier estimate.
 - **Validation drops, not repairs.** A negative cost with credits excluded means something unexpected, so the row is rejected and reported.
 - **Synthetic sample data** in `sample_data/` is clearly labelled and invented.
 
 ## Limitations
 
-- **Reporting delay.** Cost data lags by about a day, and recent days are marked estimated and can change.
+- **Reporting delay and estimated month.** Cost data lags by about a day, and AWS flags the entire current month as estimated until the invoice finalizes (so the dashboard reads "Days flagged estimated by AWS").
 - **No per-instance costs.** A basic Cost Explorer query groups by service, region or active tag. Resource-level data needs extra opt-in settings, so this project doesn't claim exact per-instance costs.
+- **No untagged share on the HTML dashboard.** daily_costs is grouped by service rather than tags, so tag-split views stay in Cost Explorer and the inventory checker.
 - **Tags aren't retroactive.** Tag grouping only covers costs after activation on Dec 16, so earlier spend appears as untagged.
 - **Gross usage, not the invoice.** Credits are excluded, so figures are not what was billed.
 - **The before/after query uses a fixed date.** The drop is first visible on Dec 14, and the "after" period includes partial days and my short-lived test stack.
@@ -110,4 +145,4 @@ The stack was destroyed after testing, and the scanner confirmed it was gone.
 python -m pytest -v
 ```
 
-Nine tests cover transform, validation, upsert, cache behaviour, report ranking and chart output. None call AWS.
+23 tests cover transform, validation, upsert, cache behaviour, report ranking, chart output, Price List filtering/caching (`test_pricing.py`), AI fact aggregation and number verification (`test_ai_summary.py`), and HTML dashboard rendering/escaping (`test_dashboard.py`). None call AWS or the LLM API.
