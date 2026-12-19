@@ -43,3 +43,8 @@ def test_main_returns_1_and_marks_unverified(tmp_path):
     assert code == 1
     assert "UNVERIFIED" in (tmp_path / "ai_summary.md").read_text(encoding="utf-8")
 
+
+def test_check_accepts_negative_change(tmp_path):
+    facts = build_facts(_db(tmp_path))
+    assert facts["recent_change_pct"] < 0
+    assert check_numbers(f"A change of {facts['recent_change_pct']}%.", facts) == []

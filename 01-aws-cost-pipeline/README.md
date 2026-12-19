@@ -8,11 +8,9 @@ A Python/Boto3 pipeline that pulls AWS cost data from Cost Explorer, cleans and 
 
 My account's spend sat at about $0.55 a day. Cost Explorer showed it was almost entirely an idle ElastiCache cluster and an Aurora database left over from earlier experiments. Neither had an `Owner` or `Project` tag, so nothing flagged them. I built this pipeline to find that kind of waste, deleted the resources, and used the data to confirm the drop.
 
-| Service | 30-day total | Share |
-|---|---|---|
-| Amazon ElastiCache | $12.60 | 84.4% |
-| Amazon RDS | $2.18 | 14.6% |
-| Everything else | under $0.15 | about 1% |
+| Amazon ElastiCache | $12.60 | 82.6% |
+| Amazon RDS | $2.18 | 14.3% |
+| Everything else | about $0.47 | 3.1% |
 
 ![Expensive services](docs/expensive-services-csv.png)
 
@@ -138,6 +136,7 @@ The stack was destroyed after testing, and the scanner confirmed it was gone.
 - **Gross usage, not the invoice.** Credits are excluded, so figures are not what was billed.
 - **The before/after query uses a fixed date.** The drop is first visible on Dec 14, and the "after" period includes partial days and my short-lived test stack.
 - **Cost Explorer calls cost about $0.01 each.**
+- **The AI number check verifies figures, not wording.** It confirms every $ and % value exists in the input (ignoring sign), but it cannot catch omissions or a wrong direction such as "rose" instead of "fell", so I read each summary before using it.
 
 ## Tests
 
@@ -145,4 +144,4 @@ The stack was destroyed after testing, and the scanner confirmed it was gone.
 python -m pytest -v
 ```
 
-23 tests cover transform, validation, upsert, cache behaviour, report ranking, chart output, Price List filtering/caching (`test_pricing.py`), AI fact aggregation and number verification (`test_ai_summary.py`), and HTML dashboard rendering/escaping (`test_dashboard.py`). None call AWS or the LLM API.
+24 tests cover transform, validation, upsert, cache behaviour, report ranking, chart output, Price List filtering/caching (`test_pricing.py`), AI fact aggregation and number verification (`test_ai_summary.py`), and HTML dashboard rendering/escaping (`test_dashboard.py`). None call AWS or the LLM API.
