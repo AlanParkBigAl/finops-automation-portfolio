@@ -8,6 +8,8 @@ A Python/Boto3 pipeline that pulls AWS cost data from Cost Explorer, cleans and 
 
 My account's spend sat at about $0.55 a day. Cost Explorer showed it was almost entirely an idle ElastiCache cluster and an Aurora database left over from earlier experiments. Neither had an `Owner` or `Project` tag, so nothing flagged them. I built this pipeline to find that kind of waste, deleted the resources, and used the data to confirm the drop.
 
+| Service | 30-day total | Share |
+|---|---|---|
 | Amazon ElastiCache | $12.60 | 82.6% |
 | Amazon RDS | $2.18 | 14.3% |
 | Everything else | about $0.47 | 3.1% |
