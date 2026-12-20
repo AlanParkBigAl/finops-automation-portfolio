@@ -1,0 +1,11 @@
+image: python:3.12
+
+pipelines:
+  default:
+    - step:
+        name: Run tests
+        script:
+          - pip install -r requirements.txt
+          - pip install pytest
+          - (cd 01-aws-cost-pipeline && python -m pytest -q)
+          - (cd 02-resource-inventory && python -m pytest -q)
